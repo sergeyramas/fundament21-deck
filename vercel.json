@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api/chat", "destination": "https://fundament21.vercel.app/api/chat" }
+  ]
+}

@@ -385,5 +385,6 @@
 document.addEventListener('click',function(e){var t=e.target.closest('[data-zoom]');if(t){e.preventDefault();im.src=t.getAttribute('data-zoom');lb.classList.add('on');return;}if(e.target.closest('#lb'))lb.classList.remove('on');});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});})();
 </script>
+  <script src="/chat-widget.js" defer></script>
 </body>
 </html>
