@@ -48,6 +48,20 @@
   .cover-bot{position:relative;z-index:2;display:flex;gap:48px;flex-wrap:wrap;font-size:14px;color:rgba(245,240,232,0.7);border-top:1px solid rgba(245,240,232,0.16);padding-top:24px;}
   .cover-bot b{color:var(--paper);font-weight:600;display:block;font-size:15px;}
 
+  /* GAP PREVIEW CARD (in cover) */
+  .gap-card{display:flex;gap:22px;align-items:stretch;margin-top:30px;max-width:640px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,107,0,0.35);border-radius:16px;padding:14px;text-decoration:none;transition:transform .2s,border-color .2s,background .2s;position:relative;z-index:2;}
+  .gap-card:hover{transform:translateY(-3px);border-color:var(--orange);background:rgba(255,107,0,0.07);}
+  .gap-card-shot{flex:0 0 230px;height:160px;border-radius:9px;overflow:hidden;border:1px solid rgba(245,240,232,0.18);position:relative;background:var(--ink);}
+  .gap-card-shot img{width:100%;display:block;position:absolute;top:0;left:0;transition:transform 7s linear;}
+  .gap-card:hover .gap-card-shot img{transform:translateY(calc(-100% + 160px));}
+  .gap-card-shot::after{content:'';position:absolute;inset:0;box-shadow:inset 0 -30px 26px -18px rgba(26,18,8,0.6);pointer-events:none;}
+  .gap-card-meta{display:flex;flex-direction:column;justify-content:center;}
+  .gap-card-eyebrow{font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--orange);margin-bottom:7px;}
+  .gap-card-title{font-family:'Instrument Serif',serif;font-size:25px;color:var(--paper);line-height:1.08;margin-bottom:8px;}
+  .gap-card-sub{font-size:13px;color:rgba(245,240,232,0.72);line-height:1.45;margin-bottom:12px;}
+  .gap-card-go{font-size:14px;font-weight:600;color:var(--orange);}
+  @media(max-width:600px){.gap-card{flex-direction:column;}.gap-card-shot{flex:0 0 auto;width:100%;height:190px;}}
+
   /* STAT CARDS */
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;}
   .stat{background:var(--ink);color:var(--paper);padding:30px;border-radius:14px;position:relative;overflow:hidden;}
@@ -149,7 +163,15 @@
     <span class="cover-badge">Стратегия и дизайн сайта</span>
     <h1>Новый сайт,<br>который <em>продаёт доверием</em></h1>
     <p class="cover-sub">От анализа ниши и дословных болей покупателей — к структуре и визуалу. Не «красивый сайт», а воронка, где каждая секция снимает конкретный страх клиента.</p>
-    <a href="gap-analiz/" style="display:inline-flex;align-items:center;gap:8px;margin-top:30px;padding:13px 22px;border:1.5px solid var(--orange);border-radius:100px;color:var(--orange);font-weight:600;font-size:15px;text-decoration:none;">📊 Смотреть полный GAP-анализ ниши →</a>
+    <a href="gap-analiz/" class="gap-card" aria-label="Открыть полный GAP-анализ ниши">
+      <div class="gap-card-shot"><img src="img/gap-preview.jpg" alt="Превью GAP-анализа ниши" loading="lazy"></div>
+      <div class="gap-card-meta">
+        <div class="gap-card-eyebrow">📊 Дек построен на этом анализе</div>
+        <div class="gap-card-title">Полный GAP-анализ ниши</div>
+        <div class="gap-card-sub">7 конкурентов со скорингом 8×10 · 24 дословные боли · сравнительная таблица · цветовой анализ. Наведи — лист пролистается.</div>
+        <span class="gap-card-go">Открыть анализ →</span>
+      </div>
+    </a>
   </div>
   <div class="cover-bot">
     <div><b>7 конкурентов</b>проанализированы и оценены</div>
