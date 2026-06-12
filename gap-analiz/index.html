@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitive Analysis — ЖБИ, ФБС и фундаменты · фундамент21.рф</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #F5F0E8;
+    --paper-dark: #EDE7D6;
+    --ink: #1A1208;
+    --ink-soft: #4A3F2A;
+    --orange: #FF6B00;
+    --orange-light: #FFE4CC;
+    --green: #2D6A4F;
+    --red: #A63D2F;
+    --blue: #2A4A8A;
+    --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: var(--grain);
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* COVER PAGE */
+  .cover {
+    min-height: 100vh;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,107,0,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--orange);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    width: fit-content;
+  }
+
+  .cover-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    margin-bottom: 24px;
+  }
+
+  .cover-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(48px, 7vw, 96px);
+    line-height: 1.05;
+    color: var(--paper);
+    margin-bottom: 32px;
+  }
+
+  .cover-title em {
+    font-style: italic;
+    color: var(--orange);
+  }
+
+  .cover-subtitle {
+    font-size: 18px;
+    color: rgba(245,240,232,0.65);
+    max-width: 520px;
+    line-height: 1.5;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 48px;
+    border-top: 1px solid rgba(245,240,232,0.15);
+    padding-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .cover-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cover-meta-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(245,240,232,0.4);
+  }
+
+  .cover-meta-value {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--paper);
+  }
+
+  /* MAIN CONTENT */
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 60px;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 48px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .section-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--orange);
+    opacity: 0.3;
+    font-style: italic;
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    line-height: 1.2;
+  }
+
+  /* EXECUTIVE SUMMARY */
+  .exec-summary {
+    background: var(--paper-dark);
+    border-left: 4px solid var(--orange);
+    padding: 32px 40px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 60px;
+  }
+
+  .exec-summary p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .exec-summary p:last-child {
+    margin-bottom: 0;
+  }
+
+  .exec-summary strong {
+    color: var(--ink);
+  }
+
+  /* COMPETITOR CARD */
+  .competitor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 60px;
+  }
+
+  .comp-card {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    border: 1px solid rgba(26,18,8,0.08);
+    box-shadow: 0 2px 8px rgba(26,18,8,0.04);
+  }
+
+  .comp-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .comp-domain {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .comp-type {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  .comp-type.producer { background: #E8F5E9; color: #1B5E20; }
+  .comp-type.dealer { background: #E3F2FD; color: #0D47A1; }
+  .comp-type.service { background: #FFF3E0; color: #E65100; }
+
+  .comp-score-total {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--orange);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .comp-score-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .comp-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bar-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--paper-dark);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--orange);
+    transition: width 0.3s ease;
+  }
+
+  .bar-fill.low { background: var(--red); }
+  .bar-fill.mid { background: #F59E0B; }
+  .bar-fill.high { background: var(--green); }
+
+  .bar-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    min-width: 20px;
+    text-align: right;
+  }
+
+  .comp-strengths, .comp-weaknesses {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .comp-strengths-title, .comp-weaknesses-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  .comp-strengths li, .comp-weaknesses li {
+    list-style: none;
+    padding-left: 16px;
+    position: relative;
+    margin-bottom: 3px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .comp-strengths li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-size: 11px; top: 1px; }
+  .comp-weaknesses li::before { content: '×'; position: absolute; left: 0; color: var(--red); font-size: 12px; }
+
+  .color-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--paper-dark);
+  }
+
+  .swatch-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.1);
+    flex-shrink: 0;
+  }
+
+  /* COMPARISON TABLE */
+  .table-wrap { overflow-x: auto; margin-bottom: 60px; }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 720px;
+  }
+
+  .comparison-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .comparison-table th:first-child { border-radius: 8px 0 0 0; }
+  .comparison-table th:last-child { border-radius: 0 8px 0 0; }
+
+  .comparison-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--paper-dark);
+    vertical-align: top;
+  }
+
+  .comparison-table tr:nth-child(even) td { background: rgba(245,240,232,0.5); }
+
+  .score-cell {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .score-high { color: var(--green); }
+  .score-mid { color: #D97706; }
+  .score-low { color: var(--red); }
+
+  .win-badge {
+    display: inline-flex;
+    background: var(--green);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* PATTERNS */
+  .patterns-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+
+  .pattern-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid rgba(26,18,8,0.06);
+  }
+
+  .pattern-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 32px;
+    font-style: italic;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+
+  .pattern-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  .pattern-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* PAINS SECTION */
+  .pains-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  .pain-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px 28px;
+    border-left: 4px solid var(--red);
+    box-shadow: 0 1px 4px rgba(26,18,8,0.04);
+    display: grid;
+    grid-template-columns: 48px 1fr 240px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .pain-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    font-style: italic;
+    color: var(--red);
+    line-height: 1;
+    opacity: 0.4;
+  }
+
+  .pain-body h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .pain-quote {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    border-left: 2px solid var(--red);
+    padding-left: 12px;
+    margin: 8px 0;
+  }
+
+  .pain-source {
+    font-size: 11px;
+    color: rgba(26,18,8,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .pain-answer {
+    background: var(--orange-light);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13px;
+  }
+
+  .pain-answer-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .pain-answer p {
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  /* PALETTE */
+  .palette-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+    align-items: flex-start;
+  }
+
+  .palette-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .palette-color {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .palette-hex {
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .palette-name {
+    font-size: 11px;
+    color: rgba(26,18,8,0.5);
+    text-align: center;
+  }
+
+  /* GAPS */
+  .gaps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+
+  .gap-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    border-top: 3px solid var(--orange);
+  }
+
+  .gap-tag {
+    display: inline-flex;
+    background: var(--orange-light);
+    color: var(--orange);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  .gap-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .gap-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  .report-footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 40px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .footer-brand {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    font-style: italic;
+  }
+
+  .footer-meta {
+    font-size: 13px;
+    color: rgba(245,240,232,0.5);
+    text-align: right;
+  }
+
+  /* Print rules */
+  @media print {
+    body::before { display: none; }
+    .cover { page-break-after: always; min-height: 100vh; padding: 44px 40px; }
+    .page { padding: 48px 40px; }
+    .comp-card, .pattern-card, .pain-card, .gap-card { break-inside: avoid; }
+    .competitor-grid, .gaps-grid, .patterns-grid { gap: 16px; }
+    .table-wrap { overflow: visible; }
+    .comparison-table { min-width: 0; font-size: 12px; }
+    .comparison-table th, .comparison-table td { padding: 8px 10px; }
+    .section-header { break-after: avoid; }
+    @page { margin: 0; }
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(26,18,8,0.08);
+    margin: 60px 0;
+  }
+
+  @media (max-width: 640px) {
+    .cover { padding: 32px 24px; }
+    .page { padding: 56px 24px; }
+    .pain-card { grid-template-columns: 1fr; }
+    .pain-number { font-size: 28px; }
+    .report-footer { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div>
+    <div class="cover-badge">Competitive Analysis · 2026</div>
+  </div>
+  <div>
+    <p class="cover-eyebrow">ЖБИ · ФБС · фундаменты под ключ · Ниша Чебоксары / Чувашия · фундамент21.рф</p>
+    <h1 class="cover-title">Разведка<br>рынка — <em>кто<br>стоит между<br>вами и продажей</em></h1>
+    <p class="cover-subtitle">Анализ 7 конкурентов, 24 дословные боли покупателей из 6 источников, 7 незакрытых GAP'ов — всё, что нужно для сайта фундамент21.рф, который конвертирует.</p>
+  </div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">Дата</span>
+      <span class="cover-meta-value">12 июня 2026</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">Конкурентов проанализировано</span>
+      <span class="cover-meta-value">7 сайтов</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">Дословных болей</span>
+      <span class="cover-meta-value">24 цитаты</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">Бренд</span>
+      <span class="cover-meta-value">фундамент21.рф</span>
+    </div>
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<div class="page">
+  <div class="section-header">
+    <span class="section-number">00</span>
+    <h2 class="section-title">Executive Summary</h2>
+  </div>
+
+  <div class="exec-summary">
+    <p>Рынок ЖБИ, фундаментных блоков и фундаментов под ключ в Чебоксарах и Чувашии — <strong>зрелый по производству, но застрявший в B2B-логике 2015 года.</strong> Заводы с 60-летней историей (ЖБК №9, ССК «Чебоксарский») сильны мощностями, но прячут цены за «скачать прайс» и почти не работают с частником онлайн. Сервисные игроки (МегаФундамент, Фундаменты21) дают открытые цены и калькуляторы, но без независимых отзывов и реквизитов на виду.</p>
+    <p><strong>Лидер ниши — skb21.ru, Чебоксарский Стройкомбинат (62/80)</strong> — своё производство, якорь доверия «+9 тысяч домов построено», 50+ кейсов и 4 мессенджера. Но даже у лидера <strong>цены полностью закрыты</strong> («Запросить цену с доставкой»), а независимые отзывы слабые (Zoon — 2.9/5 при 0 текстовых ревью). Никто в выборке не закрывает главный страх покупателя.</p>
+    <p>А этот страх — не «дорого», а <em>«кинут»</em>. Из 24 дословных цитат с forumhouse, otzovik, 2ГИС и mastergrad: <em>«из 15 блоков нормальные только 3»</em>, <em>«пришёл миксер с возвратом бетона — куда его? в ФБС»</em>, <em>«полгода не можем получить блоки, деньги уплачены — сорваны все сроки»</em>, <em>«подтвердили 3 машины, привезли одну»</em>, <em>«заплатил 2/3, сделано меньше трети, бригада исчезла»</em>, <em>«на остатках есть, а по факту на складе нет»</em>. Покупатель боится брака, срыва сроков и пропавшего поставщика — и не знает, как проверить заранее.</p>
+    <p><strong>Точка отрыва для фундамент21.рф (ООО «Монолитные Решения»):</strong> единственный, кто соединяет <strong>продажу материалов (3929 позиций ФБС / ЖБИ / керамоблоков / колец) и строительство фундаментов под ключ</strong> под одним юрлицом с реквизитами (ИНН / ОГРН — можно проверить). На стеке Next.js + Directus можно дать то, чего нет ни у кого в нише: открытые цены и наличие в реальном времени по всему каталогу, современный быстрый мобильный сайт против вёрстки 2015–2017 и гео-страницы по городам Чувашии. <strong>Если закрыть боль доверия открытостью — это первый «прозрачный» игрок ниши.</strong></p>
+    <p>Нишевая палитра — доминирует индустриальный синий (4 из 7 сайтов), оранжевый — у лидера skb21 и магазинов. Рекомендуемый акцент — тёплый оранжевый (#FF6B00) на графитовой базе: отрыв от «скучного синего по умолчанию», а лидер уже доказал, что оранжевый в этой нише конвертит.</p>
+  </div>
+
+  <!-- COMPETITOR PROFILES -->
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <h2 class="section-title">Профили конкурентов</h2>
+  </div>
+
+  <div class="competitor-grid">
+
+    <!-- skb21 -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-domain">skb21.ru</div>
+          <div style="font-size:12px;color:#666;margin-top:2px;">Чебоксарский Стройкомбинат · 30+ регионов</div>
+        </div>
+        <span class="comp-type producer">Гибрид</span>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="comp-score-total">62</div>
+        <div class="comp-score-label">из 80 — лидер ниши</div>
+      </div>
+      <div class="comp-bars">
+        <div class="bar-row"><span class="bar-label">SERP-видимость</span><div class="bar-track"><div class="bar-fill high" style="width:90%"></div></div><span class="bar-num">9</span></div>
+        <div class="bar-row"><span class="bar-label">Отзывы</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Визуальный дизайн</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Мобильный</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">Контент</span><div class="bar-track"><div class="bar-fill high" style="width:90%"></div></div><span class="bar-num">9</span></div>
+        <div class="bar-row"><span class="bar-label">Соц. доказательство</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">CTA-стратегия</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Скорость страницы</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="comp-strengths-title">Сильно</div>
+        <ul class="comp-strengths">
+          <li>«+9 тысяч домов построено» — цифра-якорь</li>
+          <li>Протоколы лабораторных испытаний на сайте</li>
+          <li>50+ кейсов с фото объектов</li>
+          <li>8-800 + 4 мессенджера, «бесплатный образец»</li>
+        </ul>
+      </div>
+      <div>
+        <div class="comp-weaknesses-title">Слабо</div>
+        <ul class="comp-weaknesses">
+          <li>Цены закрыты — «запросить цену» везде</li>
+          <li>Независимые отзывы слабые (Zoon 2.9)</li>
+          <li>Год основания нигде не указан</li>
+          <li>Нет прайса даже на типовые блоки</li>
+        </ul>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-dot" style="background:#F07500;"></div>
+        #F07500 Оранжевый
+      </div>
+    </div>
+
+    <!-- megafundament -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-domain">megafundament.ru</div>
+          <div style="font-size:12px;color:#666;margin-top:2px;">МегаФундамент · Чебоксары (франшиза)</div>
+        </div>
+        <span class="comp-type service">Услуги</span>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="comp-score-total">56</div>
+        <div class="comp-score-label">из 80 — сильный сервисный</div>
+      </div>
+      <div class="comp-bars">
+        <div class="bar-row"><span class="bar-label">SERP-видимость</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Отзывы</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Визуальный дизайн</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">Мобильный</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">Контент</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Соц. доказательство</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">CTA-стратегия</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Скорость страницы</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="comp-strengths-title">Сильно</div>
+        <ul class="comp-strengths">
+          <li>Открытый прайс: свайный от 1800 ₽/шт</li>
+          <li>«Своё производство бетона, без посредников»</li>
+          <li>Калькулятор «рассчитать за 30 минут» −5%</li>
+          <li>Гарантия до 5 лет по договору</li>
+        </ul>
+      </div>
+      <div>
+        <div class="comp-weaknesses-title">Слабо</div>
+        <ul class="comp-weaknesses">
+          <li>Отзывы только свои (576, не верифиц.)</li>
+          <li>Городской поддомен франшизы — нет локальности</li>
+          <li>Нет продажи материалов (ФБС, кольца)</li>
+          <li>Тяжёлый шаблон, средняя скорость</li>
+        </ul>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-dot" style="background:#1A4FA0;"></div>
+        #1A4FA0 Синий
+      </div>
+    </div>
+
+    <!-- jbk9 -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-domain">jbk9.ru</div>
+          <div style="font-size:12px;color:#666;margin-top:2px;">ЖБК №9 · Чебоксары, 60 лет</div>
+        </div>
+        <span class="comp-type producer">Производитель</span>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="comp-score-total">54</div>
+        <div class="comp-score-label">из 80 — промышленный гигант</div>
+      </div>
+      <div class="comp-bars">
+        <div class="bar-row"><span class="bar-label">SERP-видимость</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Отзывы</span><div class="bar-track"><div class="bar-fill low" style="width:40%"></div></div><span class="bar-num">4</span></div>
+        <div class="bar-row"><span class="bar-label">Визуальный дизайн</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">Мобильный</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">Контент</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Соц. доказательство</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">CTA-стратегия</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Скорость страницы</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="comp-strengths-title">Сильно</div>
+        <ul class="comp-strengths">
+          <li>60 лет производства, с 1958 года</li>
+          <li>Цены на ФБС частично открыты (ГОСТ 13579)</li>
+          <li>Логотипы Wildberries / Леруа / Лента</li>
+          <li>ISO 9001:2015, 13 000 марок ЖБИ</li>
+        </ul>
+      </div>
+      <div>
+        <div class="comp-weaknesses-title">Слабо</div>
+        <ul class="comp-weaknesses">
+          <li>Устаревший консервативный дизайн</li>
+          <li>Публичных отзывов почти нет</li>
+          <li>Прайс — только скачиваемый файл</li>
+          <li>Фокус на промышленный B2B, не частник</li>
+        </ul>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-dot" style="background:#1b3f7a;"></div>
+        #1b3f7a Тёмно-синий
+      </div>
+    </div>
+
+    <!-- kblok -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-domain">kblok.ru</div>
+          <div style="font-size:12px;color:#666;margin-top:2px;">KBLOK · федеральный агрегатор</div>
+        </div>
+        <span class="comp-type dealer">Агрегатор</span>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="comp-score-total">51</div>
+        <div class="comp-score-label">из 80 — не прямой конкурент</div>
+      </div>
+      <div class="comp-bars">
+        <div class="bar-row"><span class="bar-label">SERP-видимость</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Отзывы</span><div class="bar-track"><div class="bar-fill low" style="width:40%"></div></div><span class="bar-num">4</span></div>
+        <div class="bar-row"><span class="bar-label">Визуальный дизайн</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">Мобильный</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Контент</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+        <div class="bar-row"><span class="bar-label">Соц. доказательство</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">CTA-стратегия</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Скорость страницы</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="comp-strengths-title">Сильно</div>
+        <ul class="comp-strengths">
+          <li>142 компании в 29 регионах — масштаб</li>
+          <li>SEO по «блоки Чувашия Чебоксары»</li>
+          <li>Журнал статей + форум — образование</li>
+          <li>Верификация производителей</li>
+        </ul>
+      </div>
+      <div>
+        <div class="comp-weaknesses-title">Слабо</div>
+        <ul class="comp-weaknesses">
+          <li>Каталог, а не продавец — цен нет</li>
+          <li>Нет собственных текстовых отзывов</li>
+          <li>CTA под B2B / производителей</li>
+          <li>Слабая локальная релевантность по Чувашии</li>
+        </ul>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-dot" style="background:#FF6600;"></div>
+        #FF6600 Оранжевый
+      </div>
+    </div>
+
+    <!-- fundamenty21 -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-domain">fundamenty21.ru</div>
+          <div style="font-size:12px;color:#666;margin-top:2px;">Фундаменты 21 · Чебоксары (тёзка)</div>
+        </div>
+        <span class="comp-type service">Услуги</span>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="comp-score-total">48</div>
+        <div class="comp-score-label">из 80 — хороший SERP, нет отзывов</div>
+      </div>
+      <div class="comp-bars">
+        <div class="bar-row"><span class="bar-label">SERP-видимость</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">Отзывы</span><div class="bar-track"><div class="bar-fill low" style="width:30%"></div></div><span class="bar-num">3</span></div>
+        <div class="bar-row"><span class="bar-label">Визуальный дизайн</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Мобильный</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Контент</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">Соц. доказательство</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">CTA-стратегия</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+        <div class="bar-row"><span class="bar-label">Скорость страницы</span><div class="bar-track"><div class="bar-fill high" style="width:70%"></div></div><span class="bar-num">7</span></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="comp-strengths-title">Сильно</div>
+        <ul class="comp-strengths">
+          <li>Открытые цены: ленточный от 3500 ₽/м³</li>
+          <li>Ссылки на ГОСТ 13015, СП 63.13330</li>
+          <li>16+ объектов с фото этапов</li>
+          <li>Топ органики «строительство фундамента Чебоксары»</li>
+        </ul>
+      </div>
+      <div>
+        <div class="comp-weaknesses-title">Слабо</div>
+        <ul class="comp-weaknesses">
+          <li>Нет отзывов, нет профиля на 2ГИС</li>
+          <li>Нет реквизитов: ни ИНН, ни формы</li>
+          <li>Год основания / стаж не указан</li>
+          <li>Только услуги — нет продажи материалов</li>
+        </ul>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-dot" style="background:#1a3a6e;"></div>
+        #1a3a6e Тёмно-синий
+      </div>
+    </div>
+
+    <!-- sm21 -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-domain">sm21.su</div>
+          <div style="font-size:12px;color:#666;margin-top:2px;">Стройматериалы 21 · Чебоксары</div>
+        </div>
+        <span class="comp-type dealer">Магазин</span>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="comp-score-total">44</div>
+        <div class="comp-score-label">из 80 — широкий, не специалист</div>
+      </div>
+      <div class="comp-bars">
+        <div class="bar-row"><span class="bar-label">SERP-видимость</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">Отзывы</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">Визуальный дизайн</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">Мобильный</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">Контент</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Соц. доказательство</span><div class="bar-track"><div class="bar-fill low" style="width:40%"></div></div><span class="bar-num">4</span></div>
+        <div class="bar-row"><span class="bar-label">CTA-стратегия</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Скорость страницы</span><div class="bar-track"><div class="bar-fill high" style="width:80%"></div></div><span class="bar-num">8</span></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="comp-strengths-title">Сильно</div>
+        <ul class="comp-strengths">
+          <li>«3 тыс. материалов по оптовым ценам»</li>
+          <li>Цены открыты, карточки товаров</li>
+          <li>Дилер Металл Профиль + Бергауф</li>
+          <li>14 лет на рынке, Telegram + ВК</li>
+        </ul>
+      </div>
+      <div>
+        <div class="comp-weaknesses-title">Слабо</div>
+        <ul class="comp-weaknesses">
+          <li>Сайт отдаёт 403 роботам — слабый SEO</li>
+          <li>Всего 7 отзывов на 2ГИС за 14 лет</li>
+          <li>ФБС / ЖБИ не выделены — не специалист</li>
+          <li>Малый штат при широком ассортименте</li>
+        </ul>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-dot" style="background:#FF6600;"></div>
+        #FF6600 Оранжевый
+      </div>
+    </div>
+
+    <!-- cck21 -->
+    <div class="comp-card">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-domain">cck21.ru</div>
+          <div style="font-size:12px;color:#666;margin-top:2px;">ССК «Чебоксарский» · 60 лет</div>
+        </div>
+        <span class="comp-type producer">Производитель</span>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="comp-score-total">37</div>
+        <div class="comp-score-label">из 80 — крупный завод, слабый сайт</div>
+      </div>
+      <div class="comp-bars">
+        <div class="bar-row"><span class="bar-label">SERP-видимость</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Отзывы</span><div class="bar-track"><div class="bar-fill low" style="width:20%"></div></div><span class="bar-num">2</span></div>
+        <div class="bar-row"><span class="bar-label">Визуальный дизайн</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">Мобильный</span><div class="bar-track"><div class="bar-fill low" style="width:40%"></div></div><span class="bar-num">4</span></div>
+        <div class="bar-row"><span class="bar-label">Контент</span><div class="bar-track"><div class="bar-fill mid" style="width:60%"></div></div><span class="bar-num">6</span></div>
+        <div class="bar-row"><span class="bar-label">Соц. доказательство</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+        <div class="bar-row"><span class="bar-label">CTA-стратегия</span><div class="bar-track"><div class="bar-fill low" style="width:40%"></div></div><span class="bar-num">4</span></div>
+        <div class="bar-row"><span class="bar-label">Скорость страницы</span><div class="bar-track"><div class="bar-fill mid" style="width:50%"></div></div><span class="bar-num">5</span></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="comp-strengths-title">Сильно</div>
+        <ul class="comp-strengths">
+          <li>60 лет на рынке (с 1962 года)</li>
+          <li>400+ видов ЖБИ: ФБС, кольца, плиты днища</li>
+          <li>Аттестованная лаборатория, декларации</li>
+          <li>100+ крупных клиентов-стройорганизаций</li>
+        </ul>
+      </div>
+      <div>
+        <div class="comp-weaknesses-title">Слабо</div>
+        <ul class="comp-weaknesses">
+          <li>Цены полностью скрыты — только файл-прайс</li>
+          <li>Нет кейсов, фото объектов, отзывов</li>
+          <li>Только материалы, нет услуг под ключ</li>
+          <li>Устаревший сайт, слабый мобайл</li>
+        </ul>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-dot" style="background:#1a3a6b;"></div>
+        #1a3a6b Тёмно-синий
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <h2 class="section-title">Сравнительная таблица</h2>
+  </div>
+
+  <div class="table-wrap">
+  <table class="comparison-table">
+    <thead>
+      <tr>
+        <th>Критерий</th>
+        <th>skb21.ru</th>
+        <th>megafundament</th>
+        <th>jbk9.ru</th>
+        <th>fundamenty21</th>
+        <th>cck21.ru</th>
+        <th>фундамент21<br><small style="font-weight:400;text-transform:none;">(потенциал)</small></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Открытые цены онлайн</strong></td>
+        <td>❌ по запросу</td>
+        <td>✅</td>
+        <td>Частично</td>
+        <td>Частично</td>
+        <td>❌</td>
+        <td><strong>✅ 3929 карточек</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Наличие в реальном времени</strong></td>
+        <td>❌</td>
+        <td>❌</td>
+        <td>❌</td>
+        <td>❌</td>
+        <td>❌</td>
+        <td><span class="win-badge">Из Directus</span></td>
+      </tr>
+      <tr>
+        <td><strong>Материалы + фундаменты под ключ</strong></td>
+        <td>✅ блоки + дома</td>
+        <td>❌ только услуги</td>
+        <td>❌ только ЖБИ</td>
+        <td>❌ только услуги</td>
+        <td>❌ только ЖБИ</td>
+        <td><span class="win-badge">Полный цикл</span></td>
+      </tr>
+      <tr>
+        <td><strong>Юрлицо + реквизиты на виду</strong></td>
+        <td>Частично</td>
+        <td>Частично</td>
+        <td>✅</td>
+        <td>❌ нет ИНН</td>
+        <td>✅</td>
+        <td><strong>✅ ИНН / ОГРН</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Независимые отзывы (2ГИС/Яндекс)</strong></td>
+        <td>Слабо (Zoon 2.9)</td>
+        <td>Слабо</td>
+        <td>Слабо</td>
+        <td>❌</td>
+        <td>❌</td>
+        <td><strong>Потенциал</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Онлайн-калькулятор</strong></td>
+        <td>❌</td>
+        <td>✅ −5%</td>
+        <td>❌</td>
+        <td>✅ расчёт</td>
+        <td>❌</td>
+        <td><strong>Нужно добавить</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Современный дизайн / скорость</strong></td>
+        <td>✅ (8/10)</td>
+        <td>✅ (7/10)</td>
+        <td>❌ (5/10)</td>
+        <td>~ (6/10)</td>
+        <td>❌ (5/10)</td>
+        <td><span class="win-badge">Next.js, цель 9</span></td>
+      </tr>
+      <tr>
+        <td><strong>Гео-страницы по Чувашии</strong></td>
+        <td>❌</td>
+        <td>❌</td>
+        <td>❌</td>
+        <td>❌</td>
+        <td>❌</td>
+        <td><span class="win-badge">Этап 2 · ГЕО</span></td>
+      </tr>
+      <tr>
+        <td><strong>Итоговый балл</strong></td>
+        <td><span class="score-cell score-high">62</span></td>
+        <td><span class="score-cell score-high">56</span></td>
+        <td><span class="score-cell score-mid">54</span></td>
+        <td><span class="score-cell score-mid">48</span></td>
+        <td><span class="score-cell score-low">37</span></td>
+        <td><span class="score-cell" style="color:var(--orange)">70+</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- PAINS -->
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <h2 class="section-title">Боли покупателей — дословно</h2>
+  </div>
+
+  <p style="font-size:15px;color:var(--ink-soft);max-width:720px;line-height:1.7;margin:-24px 0 32px;">
+    24 дословные цитаты собраны с forumhouse.ru, otzovik.com, forum.onliner.by, mastergrad.com и 2ГИС — все верифицированы по источнику. Ниже — 9 самых острых, каждая с готовым ответом сайта фундамент21.рф. Язык покупателя = язык будущего лендинга.
+  </p>
+
+  <div class="pains-list">
+
+    <div class="pain-card">
+      <div class="pain-number">01</div>
+      <div class="pain-body">
+        <h3>«Из 15 блоков нормальных — только три»</h3>
+        <blockquote class="pain-quote">«блоки во многих местах рассыпаются при трении пальцем, так же отламываются куски. из 15 блоков нормальные только 3, еще 7 худо бедно пойдет, а 5 сыпятся»</blockquote>
+        <div class="pain-source">forumhouse.ru — «Качество блоков ФБС»</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Партия с паспортом качества М150 — больше половины брак. Главный страх ниши: даже «заводские» блоки окажутся негодными, а проверить нечем.</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Паспорт качества и марка бетона на каждую отгрузку, приёмка по количеству и виду на складе, гарантия замены боя и брака — закреплено в договоре поставки.</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">02</div>
+      <div class="pain-body">
+        <h3>«Возвратный бетон из миксера — прямо в блоки»</h3>
+        <blockquote class="pain-quote">«Пришел миксер с возвратом бетона. Куда его? В ФБС... вот и получается что получается. Очень часто верхняя часть блоков крошится»</blockquote>
+        <div class="pain-source">forumhouse.ru — «Качество блоков ФБС», Pchelovod2</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Форумчанин раскрывает схему: в блоки льют остатки неизвестного состава из возвратных миксеров. Отсюда — разная прочность в одной партии.</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Работаем с заводами ЖБИ, а не с «гаражным» литьём: ГОСТ 13579-78, документы и марка на каждую партию. Прозрачное происхождение каждой позиции каталога.</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">03</div>
+      <div class="pain-body">
+        <h3>«После первой зимы блоки осыпаются слоями»</h3>
+        <blockquote class="pain-quote">«После зимы обнаружилось, что поверхность многих блоков начала осыпаться. При простукивании слышен звук пустоты и блоки крошатся слоями.»</blockquote>
+        <div class="pain-source">forum.onliner.by — «Рассыпаются блоки ФБС»</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">При приёмке блоки выглядят нормально, брак вскрывается после зимовки — когда фундамент уже залит, а переделка стоит десятки тысяч.</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Марка морозостойкости (F) в документах, заводская вибропрессовка и пропарка. Не «кустарка», которая рассыпается после первой зимы.</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">04</div>
+      <div class="pain-body">
+        <h3>«Полгода нет блоков — деньги уплачены, сроки сорваны»</h3>
+        <blockquote class="pain-quote">«Уже полгода не можем получить блоки с завода... Сорваны все сроки строительства. Деньги при этом уплачены все до копейки. Их не возвращают.»</blockquote>
+        <div class="pain-source">Otzovik.com — отзывы о блоках Пораблок</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Полная оплата — и полгода без отгрузки. Срыв сроков здесь = потеря всего строительного сезона, а не опоздание на день.</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Наличие на складе — из CMS в реальном времени, сроки зафиксированы в договоре. Покупатель видит, что есть здесь и сейчас, а не «приедет когда-нибудь».</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">05</div>
+      <div class="pain-body">
+        <h3>«Подтвердили 3 машины — привезли одну»</h3>
+        <blockquote class="pain-quote">«...вечером в пятницу приезжает одна машина... звоню узнать когда будут ещё 2 — а их не будет. Блоки закончились. Причём с утра подтверждали доставку. Девушка по телефону даже не извинилась, вместо этого истерит и кричит на меня.»</blockquote>
+        <div class="pain-source">Otzovik.com — отзывы о компании Стройблок</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Подтвердили три машины, отгрузили одну, объявили «закончились». Строители уже на объекте — работа встала. Плюс хамство вместо извинений.</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Своя логистика и подтверждённый резерв под заказ; менеджер ведёт заявку до разгрузки. Ответственность за недопоставку — на нас, а не на покупателе.</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">06</div>
+      <div class="pain-body">
+        <h3>«Треть блоков разбита при доставке»</h3>
+        <blockquote class="pain-quote">«В результате доставки 3 поддона пришли в состоянии непригодном для использования. Все блоки разбиты. Треть от заказанного невозможно использовать для строительства.»</blockquote>
+        <div class="pain-source">Otzovik.com — отзывы о блоках Пораблок</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Треть заказа — в отход из-за боя при перевозке и разгрузки без техники (на форумах: «манипулятор выронил поддон», «кран 4 часа крошил блоки»).</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Доставка манипулятором с опытным оператором, аккуратная разгрузка, фотофиксация отгрузки. Бой при нашей доставке — наша зона ответственности.</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">07</div>
+      <div class="pain-body">
+        <h3>«Заплатил 2/3 — сделано меньше трети, бригада исчезла»</h3>
+        <blockquote class="pain-quote">«Прошло 4 месяца, сделано менее 1/3 от ремонта, заплачено 2/3. От прораба к строителям „не дошёл транш“. Те отказались работать, прорабу пофиг, мямлит что-то.»</blockquote>
+        <div class="pain-source">Mastergrad.com — «Строители взяли деньги, а работать не хотят»</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Типовая схема частных бригад. Рядом — «расписки есть, актов нет» и «компания кинула многих, закрыта, деньги не вернули».</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>ООО «Монолитные Решения» с реквизитами (ИНН / ОГРН — проверяемо), договор с фиксированной сметой, поэтапная оплата и акты приёмки на каждый этап.</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">08</div>
+      <div class="pain-body">
+        <h3>«Залили в мороз — лёд разорвал бетон»</h3>
+        <blockquote class="pain-quote">«при заливке был уложен бетон с меньшей морозостойкостью, чем была температура. Кристаллики льда попросту ежедневно разрывали ещё не застывший бетон»</blockquote>
+        <div class="pain-source">Mastergrad.com — «Рассыпающийся фундамент»</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Рядом — «фундамент крошится чуть ли не руками, как будто там нет цемента, сплошной песок» и «бетон везли 4 часа, уложили схватившимся».</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Марка бетона и условия бетонирования — в договоре, технадзор на этапах, противоморозные мероприятия зимой. Поставка бетона со своими документами.</p>
+      </div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-number">09</div>
+      <div class="pain-body">
+        <h3>«Заявку оставил — никто не перезвонил»</h3>
+        <blockquote class="pain-quote">«Сперва на сайте кнопки „заказать сейчас“ тыкал, табличка „перезвоним через несколько секунд“ появлялась — никто так и не перезвонил за весь день.»</blockquote>
+        <div class="pain-source">Otzovik.com — Пораблок · 2ГИС: «Невозможно дозвониться!!!!!!!»</div>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:8px;">Кнопка «заказать» ничего не значит, звонка нет. Плюс боль «на остатках есть, а по факту на складе нет» — сайт обманывает по наличию.</p>
+      </div>
+      <div class="pain-answer">
+        <div class="pain-answer-label">фундамент21 отвечает</div>
+        <p>Живой менеджер и заявки в Telegram-бот компании, обратный звонок и формы работают по-настоящему; наличие — актуальное из CMS, а не «висит для вида».</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PALETTE -->
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <h2 class="section-title">Нишевая палитра</h2>
+  </div>
+
+  <p style="font-size:15px;color:var(--ink-soft);max-width:720px;line-height:1.7;margin:-24px 0 28px;">
+    Индустриальный синий — дефолт ниши (4 из 7 сайтов): он читается «надёжно», но делает всех одинаковыми. Оранжевый держат лидер skb21 и магазины. Рекомендация — уйти от «скучного синего» в тёплый оранжевый на графитовой базе: тепло + премиальность + лидер уже доказал, что оранжевый здесь конвертит.
+  </p>
+
+  <div class="palette-row">
+    <div class="palette-chip">
+      <div class="palette-color" style="background:#1A4FA0;"></div>
+      <div class="palette-hex">#1A4FA0</div>
+      <div class="palette-name">Нишевый синий<br>(4 из 7)</div>
+    </div>
+    <div class="palette-chip">
+      <div class="palette-color" style="background:#1b3f7a;"></div>
+      <div class="palette-hex">#1b3f7a</div>
+      <div class="palette-name">Тёмно-синий<br>(ЖБК9 / ССК)</div>
+    </div>
+    <div class="palette-chip">
+      <div class="palette-color" style="background:#F07500;"></div>
+      <div class="palette-hex">#F07500</div>
+      <div class="palette-name">Оранжевый<br>(лидер skb21)</div>
+    </div>
+    <div class="palette-chip">
+      <div class="palette-color" style="background:#FF6600;"></div>
+      <div class="palette-hex">#FF6600</div>
+      <div class="palette-name">Оранжевый<br>(sm21 / kblok)</div>
+    </div>
+    <div style="width:1px;background:var(--paper-dark);margin:0 8px;align-self:stretch;"></div>
+    <div class="palette-chip">
+      <div class="palette-color" style="background:#FF6B00;border:3px solid var(--ink);"></div>
+      <div class="palette-hex" style="font-weight:700;">#FF6B00</div>
+      <div class="palette-name" style="font-weight:700;color:var(--orange);">фундамент21<br>НАШ АКЦЕНТ</div>
+    </div>
+    <div class="palette-chip">
+      <div class="palette-color" style="background:#1A1208;"></div>
+      <div class="palette-hex">#1A1208</div>
+      <div class="palette-name">Графит<br>(премиальная база)</div>
+    </div>
+  </div>
+
+  <!-- GAPS -->
+  <div class="section-header">
+    <span class="section-number">05</span>
+    <h2 class="section-title">GAP-анализ — что не делает никто</h2>
+  </div>
+
+  <div class="gaps-grid">
+    <div class="gap-card">
+      <div class="gap-tag">GAP #1 · Цена</div>
+      <div class="gap-title">Открытые цены и наличие по всему каталогу</div>
+      <div class="gap-desc">Заводы (cck21, skb21) прячут цены за «по запросу» и скачиваемый прайс, jbk9 — лишь частично. На Directus фундамент21 выводит 3929 позиций с ценой и наличием онлайн. Открытость — оружие против ниши «цена по запросу».</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-tag">GAP #2 · Доверие</div>
+      <div class="gap-title">Независимые отзывы + реквизиты на виду</div>
+      <div class="gap-desc">Даже у лидера отзывы только свои (Zoon 2.9), у fundamenty21 нет ИНН, megafundament — франшиза. Боль «кинут / пропадут» системная. фундамент21 = ООО с ИНН / ОГРН + агрегация отзывов 2ГИС / Яндекс прямо на сайт.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-tag">GAP #3 · Полный цикл</div>
+      <div class="gap-title">Материалы + фундаменты под ключ в одном бренде</div>
+      <div class="gap-desc">Конкуренты разделены: одни продают ЖБИ (jbk9, cck21, sm21), другие строят (fundamenty21, megafundament). Только фундамент21 закрывает путь «купил блоки → построили фундамент» в одной компании — уникальная позиция.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-tag">GAP #4 · Наличие</div>
+      <div class="gap-title">Остатки в реальном времени</div>
+      <div class="gap-desc">Боль «на сайте есть — на складе нет» не закрыта никем. Directus выводит актуальные остатки из CMS → сайт перестаёт врать о наличии, а покупатель не едет впустую и не ждёт зря.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-tag">GAP #5 · Качество</div>
+      <div class="gap-title">Прозрачность контроля брака — не показывает никто</div>
+      <div class="gap-desc">Боль возвратного бетона и кустарки под видом заводского. Никто не показывает паспорта на партию, марки, фото отгрузки. фундамент21 может сделать качество видимым — документ к каждой позиции.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-tag">GAP #6 · Дизайн / Мобайл</div>
+      <div class="gap-title">Современный быстрый сайт</div>
+      <div class="gap-desc">Лучшее в нише — франшизные шаблоны (skb21 8/10, megafundament 7/10), заводы застряли в 2015–2017 (jbk9 / cck21 — 5/10). 60%+ строительного трафика мобильный. Next.js = автоматически премиальнее и быстрее.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-tag">GAP #7 · ГЕО</div>
+      <div class="gap-title">«{товар} в {город Чувашии}» — поле пустое</div>
+      <div class="gap-desc">Все бьются за «Чебоксары», никто системно не закрывает Новочебоксарск, Канаш, Цивильск. Этап 2 — ГЕО на автоплатформе: десятки локальных рынков без открытия физических точек, конкуренция в гео-длиннохвосте низкая.</div>
+    </div>
+  </div>
+
+  <!-- PATTERNS -->
+  <div class="section-header">
+    <span class="section-number">06</span>
+    <h2 class="section-title">Паттерны топ-10%</h2>
+  </div>
+
+  <div class="patterns-grid">
+    <div class="pattern-card">
+      <div class="pattern-number">01</div>
+      <div class="pattern-title">Цифра-якорь доверия в Hero</div>
+      <div class="pattern-desc">skb21: «+9 тысяч домов построено». megafundament: «гарантия 5 лет». Конкретное число, а не «качественно и надёжно». Цифра снимает абстрактность.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-number">02</div>
+      <div class="pattern-title">Открытый прайс снижает трение</div>
+      <div class="pattern-desc">megafundament «от 1800 ₽/шт», fundamenty21 «от 2700 ₽/ед» конвертят лучше, чем «цена по запросу» у cck21 и skb21. Цифра сразу убирает барьер.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-number">03</div>
+      <div class="pattern-title">Бесплатный первый шаг + мультиканал</div>
+      <div class="pattern-desc">skb21: бесплатный образец, бесплатное хранение зимой, 8-800 и 4 мессенджера. Несколько способов связи и «подарок» на входе снижают порог заявки.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-number">04</div>
+      <div class="pattern-title">Документы качества на витрине</div>
+      <div class="pattern-desc">jbk9: ISO 9001 + логотипы Wildberries / Леруа / Лента. skb21: протоколы лабораторных испытаний. Trust-сигналы в первый экран, не в подвал.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-number">05</div>
+      <div class="pattern-title">Кейсы с фото объектов</div>
+      <div class="pattern-desc">skb21 — 50+ кейсов, fundamenty21 — 16+ объектов с фото этапов. Визуальное доказательство «мы реально строим и поставляем», а не только обещаем.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-number">06</div>
+      <div class="pattern-title">Калькулятор со стимулом</div>
+      <div class="pattern-desc">megafundament: «рассчитать стоимость за 30 минут» + скидка 5% за заявку через калькулятор. Снимает «сколько будет стоить» сразу и поощряет заявку.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- CONCLUSION -->
+  <div style="background:var(--ink);color:var(--paper);border-radius:16px;padding:48px;">
+    <h2 style="font-family:'Instrument Serif',serif;font-size:32px;margin-bottom:24px;line-height:1.2;">фундамент21.рф может стать<br><em style="color:var(--orange);">первым прозрачным игроком</em><br>ниши ЖБИ и фундаментов в Чувашии</h2>
+    <p style="font-size:16px;color:rgba(245,240,232,0.7);max-width:660px;line-height:1.7;margin-bottom:32px;">Ниша зрелая по производству, но застряла в логике «цена по запросу» и сайтов 2015 года. Покупатель боится не цены, а того, что привезут брак, сорвут сроки или пропадут с предоплатой — и ни один конкурент, включая лидера skb21, этот страх не закрывает. фундамент21 — единственный гибрид «материалы + фундаменты под ключ» под одним ООО с реквизитами; на Next.js + Directus можно дать открытые цены, наличие в реальном времени, документы качества и современный мобильный сайт. Правильная структура превращает прозрачность в доверие и продажи.</p>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;">
+      <div style="background:rgba(255,107,0,0.15);border-radius:8px;padding:16px 24px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:rgba(245,240,232,0.5);margin-bottom:4px;">Потенциальный скор</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:36px;font-style:italic;color:var(--orange);">70+/80</div>
+      </div>
+      <div style="background:rgba(255,107,0,0.15);border-radius:8px;padding:16px 24px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:rgba(245,240,232,0.5);margin-bottom:4px;">Незакрытых GAP'ов</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:36px;font-style:italic;color:var(--orange);">7 из 7</div>
+      </div>
+      <div style="background:rgba(255,107,0,0.15);border-radius:8px;padding:16px 24px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:rgba(245,240,232,0.5);margin-bottom:4px;">Дословных болей</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:36px;font-style:italic;color:var(--orange);">24</div>
+      </div>
+    </div>
+  </div>
+
+
+  <hr class="divider">
+
+  <!-- MOCKUPS -->
+  <div class="section-header">
+    <span class="section-number">07</span>
+    <h2 class="section-title">Макеты — концепты ключевых страниц</h2>
+  </div>
+  <p style="font-size:15px;color:var(--ink-soft);max-width:680px;line-height:1.7;margin-bottom:32px;">
+    Ранние визуальные концепты под выводы этого анализа: открытые цены и наличие, документы качества, гибрид «материалы + фундаменты под ключ». Клик по макету — увеличение.
+  </p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-bottom:8px;">
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament_homepage_1781242975934.png" data-zoom="img/fundament_homepage_1781242975934.png" loading="lazy" alt="Набор 1 · Главная" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 1 · Главная</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament_category_1781243003858.png" data-zoom="img/fundament_category_1781243003858.png" loading="lazy" alt="Набор 1 · Каталог" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 1 · Каталог</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament_product_1781243017020.png" data-zoom="img/fundament_product_1781243017020.png" loading="lazy" alt="Набор 1 · Карточка товара" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 1 · Карточка товара</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament_about_1781243045207.png" data-zoom="img/fundament_about_1781243045207.png" loading="lazy" alt="Набор 1 · О компании" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 1 · О компании</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament_delivery_1781243067012.png" data-zoom="img/fundament_delivery_1781243067012.png" loading="lazy" alt="Набор 1 · Доставка" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 1 · Доставка</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_homepage_1781243444669.png" data-zoom="img/fundament21_homepage_1781243444669.png" loading="lazy" alt="Набор 2 · Главная" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 2 · Главная</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_category_1781243456632.png" data-zoom="img/fundament21_category_1781243456632.png" loading="lazy" alt="Набор 2 · Каталог" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 2 · Каталог</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_product_1781243468716.png" data-zoom="img/fundament21_product_1781243468716.png" loading="lazy" alt="Набор 2 · Карточка товара" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 2 · Карточка товара</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_about_1781243482384.png" data-zoom="img/fundament21_about_1781243482384.png" loading="lazy" alt="Набор 2 · О компании" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 2 · О компании</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_delivery_1781243493888.png" data-zoom="img/fundament21_delivery_1781243493888.png" loading="lazy" alt="Набор 2 · Доставка" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 2 · Доставка</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_ru_homepage_1781243716819.png" data-zoom="img/fundament21_ru_homepage_1781243716819.png" loading="lazy" alt="Набор 3 · Главная" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 3 · Главная</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_ru_category_1781243728600.png" data-zoom="img/fundament21_ru_category_1781243728600.png" loading="lazy" alt="Набор 3 · Каталог" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 3 · Каталог</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_ru_product_1781243741521.png" data-zoom="img/fundament21_ru_product_1781243741521.png" loading="lazy" alt="Набор 3 · Карточка товара" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 3 · Карточка товара</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_ru_about_1781243754787.png" data-zoom="img/fundament21_ru_about_1781243754787.png" loading="lazy" alt="Набор 3 · О компании" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 3 · О компании</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/fundament21_ru_delivery_1781243765519.png" data-zoom="img/fundament21_ru_delivery_1781243765519.png" loading="lazy" alt="Набор 3 · Доставка" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">Набор 3 · Доставка</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/gap_mockup_homepage_1781244244762.png" data-zoom="img/gap_mockup_homepage_1781244244762.png" loading="lazy" alt="GAP-концепт · Главная" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">GAP-концепт · Главная</figcaption>
+    </figure>
+    <figure style="margin:0;background:white;border:1px solid var(--paper-dark);border-radius:12px;overflow:hidden;">
+      <img src="img/gap_mockup_category_1781244259020.png" data-zoom="img/gap_mockup_category_1781244259020.png" loading="lazy" alt="GAP-концепт · Каталог" style="width:100%;display:block;border-bottom:1px solid var(--paper-dark);">
+      <figcaption style="padding:10px 14px;font-size:13px;color:var(--ink-soft);">GAP-концепт · Каталог</figcaption>
+    </figure>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="report-footer">
+  <div>
+    <div class="footer-brand">фундамент21.рф · Competitive Analysis</div>
+    <div style="font-size:12px;color:rgba(245,240,232,0.4);margin-top:4px;">ООО «Монолитные Решения» — ЖБИ, ФБС, фундаменты под ключ · Чебоксары</div>
+  </div>
+  <div class="footer-meta">
+    <div>Подготовлено: 12 июня 2026</div>
+    <div>Источников: 6 · Конкурентов: 7 · Болей: 24</div>
+    <div style="margin-top:10px;color:var(--orange);font-weight:600;">Сделано агентом Opus · <a href="https://betaline-ai.ru" target="_blank" rel="noopener" style="color:var(--orange);text-decoration:underline;">BetaLine AI</a></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lb" class="lb"><span class="lb-x">✕</span><img id="lb-img" alt=""></div>
+<style>
+.lb{position:fixed;inset:0;background:rgba(10,7,3,0.93);z-index:99999;display:none;align-items:center;justify-content:center;padding:32px;cursor:zoom-out;}
+.lb.on{display:flex;}
+.lb img{max-width:96vw;max-height:92vh;border-radius:10px;box-shadow:0 30px 90px rgba(0,0,0,0.6);}
+.lb-x{position:fixed;top:18px;right:26px;color:#fff;font-size:28px;cursor:pointer;opacity:.85;line-height:1;}
+[data-zoom]{cursor:zoom-in;}
+</style>
+<script>
+(function(){var lb=document.getElementById('lb'),im=document.getElementById('lb-img');
+document.addEventListener('click',function(e){var t=e.target.closest('[data-zoom]');if(t){e.preventDefault();im.src=t.getAttribute('data-zoom');lb.classList.add('on');return;}if(e.target.closest('#lb'))lb.classList.remove('on');});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});})();
+</script>
+</body>
+</html>
