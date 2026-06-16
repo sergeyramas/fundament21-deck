@@ -139,6 +139,13 @@
   .step b{display:block;font-size:17px;margin-bottom:8px;}
   .step span{font-size:14px;color:var(--ink-soft);}
 
+  /* ARTICLES NOTE */
+  .articles-note{display:flex;gap:18px;align-items:flex-start;margin-top:32px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:22px 24px;}
+  .articles-note-icon{flex:0 0 28px;height:28px;width:28px;border-radius:50%;background:var(--orange);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;font-style:italic;font-family:'Instrument Serif',serif;}
+  .articles-note b{font-size:15px;display:block;margin-bottom:7px;}
+  .articles-note p{font-size:14px;color:var(--ink-soft);line-height:1.55;margin:0;}
+  .articles-note em{font-style:normal;font-weight:600;color:var(--ink);}
+
   footer{background:var(--ink);color:var(--paper);padding:56px 40px;text-align:center;}
   footer .logo{justify-content:center;margin-bottom:14px;}
   footer p{color:rgba(245,240,232,0.7);font-size:14px;max-width:640px;margin:0 auto;}
@@ -337,10 +344,10 @@
     <p class="lead">Двойной CTA «Смотреть каталог с ценами» / «Рассчитать фундамент за 30 минут» ведёт оба пути. Trust-бар и блок «Открываем то, что прячут остальные» снимают страх ещё до первого скролла.</p>
     <a class="hero-shot" href="img/home_v1_graphite.png" data-zoom="img/home_v1_graphite.png"><img src="img/home_v1_graphite.png" alt="Главная — выбранный вариант V1"></a>
 
-    <h2 class="sec serif" style="font-size:32px;margin-top:70px;">Полная главная — от шапки до подвала</h2>
+    <h2 class="sec serif" style="font-size:32px;margin-top:70px;">Полная главная — утверждённый макет (от шапки до подвала)</h2>
     <p class="lead">Все секции воронки на одном листе: шапка с реквизитами, герой, открытые цены и наличие, контроль качества, фундаменты под ключ, гарантия сроков, свой парк техники, реквизиты, отзывы со сторонних площадок, кейсы, заявка, FAQ и география. Каждая закрывает конкретную боль из <a href="gap-analiz/" style="color:var(--orange);font-weight:600;">GAP-анализа</a>.</p>
     <a href="home/" style="display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:var(--orange);color:#fff;font-weight:700;font-size:15px;padding:14px 24px;border-radius:100px;text-decoration:none;box-shadow:0 10px 26px rgba(255,107,0,0.3);">Открыть живую версию страницы →</a>
-    <div class="hero-shot" style="margin-top:30px;"><img src="img/home-fullpage.jpg" alt="Полная главная страница фундамент21.рф — от шапки до подвала" loading="lazy"></div>
+    <a class="hero-shot" href="img/home-fullpage-verified.png" data-zoom="img/home-fullpage-verified.png" style="margin-top:30px;"><img src="img/home-fullpage-verified.png" alt="Полная главная страница фундамент21.рф — утверждённый макет (от шапки до подвала)" loading="lazy"></a>
 
     <h2 class="sec serif" style="font-size:32px;margin-top:70px;">Ключевые страницы в этом же стиле</h2>
     <div class="tpl-grid">
@@ -360,8 +367,16 @@
     <div class="steps">
       <div class="step"><div class="n">01</div><b>Утверждение направления</b><span>Фиксируем V1 + вживления. Копидек уже готов — тексты не переписываем дважды.</span></div>
       <div class="step"><div class="n">02</div><b>Вёрстка на Next.js + Directus</b><span>Главная и ключевые страницы по утверждённому стилю. Каталог на 3 929 товаров, 218 категорий из CMS.</span></div>
-      <div class="step"><div class="n">03</div><b>Миграция данных</b><span>Парсер карточек, категорий, статей и изображений с Pulscen. Открытые цены и наличие — из админки.</span></div>
+      <div class="step"><div class="n">03</div><b>Миграция данных</b><span>Парсер карточек (3 929 поз.), категорий и изображений с Pulscen. Открытые цены и наличие — из админки Directus.</span></div>
       <div class="step"><div class="n">04</div><b>Этап 2 (опционально)</b><span>301-редиректы, SEO и ГЕО-страницы по Чувашии — каркас гео-страницы уже заложен.</span></div>
+    </div>
+
+    <div class="articles-note">
+      <div class="articles-note-icon">i</div>
+      <div>
+        <b>Статьи (~59) — отдельный поток, не блокируют запуск</b>
+        <p>Товарный каталог (3 929 позиций) мигрируется автоматически из XLSX-выгрузки Pulscen. Статьи в таком формате не экспортируются, поэтому они выделены в отдельный поток: заказчик предоставляет тексты в редактируемом виде (Word / Google Docs / обычный текст). Если оригиналов не сохранилось — извлечение с действующего сайта оформляется отдельной мини-задачей. Статьи <em>не входят</em> в основную миграцию каталога и не влияют на дату запуска.</p>
+      </div>
     </div>
   </div>
 </section>
